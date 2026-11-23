@@ -1,9 +1,6 @@
 package com.evershine.EvershineServer.blogApi.service;
 
-import com.evershine.EvershineServer.blogApi.dto.BlogRequestDto;
-import com.evershine.EvershineServer.blogApi.dto.BlogResponseDto;
-import com.evershine.EvershineServer.blogApi.dto.PageResponseDto;
-import com.evershine.EvershineServer.blogApi.dto.SearchResponse;
+import com.evershine.EvershineServer.blogApi.dto.*;
 import com.evershine.EvershineServer.blogApi.entity.Blog;
 import com.evershine.EvershineServer.blogApi.repository.BlogRepository;
 import com.evershine.EvershineServer.projectExceptionHandler.BlogNotFoundException;
@@ -36,13 +33,12 @@ public class BlogService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponseDto<BlogResponseDto> getAllBlogs(int pageNo, int size, String sortBy, String sortDir) {
+    public PageResponseDto<LightBlogResponseDto> getAllBlogs(int pageNo, int size, String sortBy, String sortDir) {
 
         Pageable pageable = verifyPageInfo(pageNo, size, sortBy, sortDir);
 
-        Page<Blog> allBlogs = blogRepository.findAll(pageable);
-        Page<BlogResponseDto> pageBlogResponse = allBlogs.map(this::toBlogResponseDto);
-        return PageResponseDto.from(pageBlogResponse);
+        Page<LightBlogResponseDto> allBlogs = blogRepository.findAllLightBlogs(pageable);
+        return PageResponseDto.from(allBlogs);
     }
 
     @Transactional
@@ -133,6 +129,15 @@ public class BlogService {
         blog.setTitle(blogRequestDto.getTitle());
         blog.setImageUrl(blogRequestDto.getImageUrl());
         return blog;
+    }
+
+    protected LightBlogResponseDto toLightBlogResponseDto(Blog blog) {
+        LightBlogResponseDto responseDto = new LightBlogResponseDto();
+        responseDto.setTitle(blog.getTitle());
+        responseDto.setSlug(blog.getSlug());
+        responseDto.setImageUrl(blog.getImageUrl());
+        responseDto.setCreatedAt(blog.getCreatedAt());
+        return responseDto;
     }
 
     protected BlogResponseDto toBlogResponseDto(Blog blog) {

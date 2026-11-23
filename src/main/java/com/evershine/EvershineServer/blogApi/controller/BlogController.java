@@ -1,9 +1,6 @@
 package com.evershine.EvershineServer.blogApi.controller;
 
-import com.evershine.EvershineServer.blogApi.dto.BlogRequestDto;
-import com.evershine.EvershineServer.blogApi.dto.BlogResponseDto;
-import com.evershine.EvershineServer.blogApi.dto.PageResponseDto;
-import com.evershine.EvershineServer.blogApi.dto.SearchResponse;
+import com.evershine.EvershineServer.blogApi.dto.*;
 import com.evershine.EvershineServer.blogApi.service.BlogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,13 +24,13 @@ public class BlogController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponseDto<BlogResponseDto>> getAllBlogs(
+    public ResponseEntity<PageResponseDto<LightBlogResponseDto>> getAllBlogs(
             @RequestParam(defaultValue = "0") int pageNo,
             @RequestParam(defaultValue = "6") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        PageResponseDto<BlogResponseDto> pageResponses =
+        PageResponseDto<LightBlogResponseDto> pageResponses =
                 blogService.getAllBlogs(pageNo, size, sortBy, sortDir);
 
         return ResponseEntity.ok(pageResponses);
