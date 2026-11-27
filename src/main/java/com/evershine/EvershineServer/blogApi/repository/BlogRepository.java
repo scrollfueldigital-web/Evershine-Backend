@@ -1,7 +1,6 @@
 package com.evershine.EvershineServer.blogApi.repository;
 
 import com.evershine.EvershineServer.blogApi.dto.LightBlogResponseDto;
-import com.evershine.EvershineServer.blogApi.dto.SearchResponse;
 import com.evershine.EvershineServer.blogApi.entity.Blog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,11 +13,6 @@ import java.util.Optional;
 
 @Repository
 public interface BlogRepository extends JpaRepository<Blog, Long> {
-
-    @Query("select b.id as id, b.title as title, b.slug as slug, b.imageUrl as imageUrl " +
-            "from Blog b where LOWER(b.title) like LOWER(concat('%', :keyword, '%')) " +
-            "order by b.title asc")
-    List<SearchResponse> searchResponse(String keyword, Pageable page);
 
     @Query("""
                 SELECT new com.evershine.EvershineServer.blogApi.dto.LightBlogResponseDto(

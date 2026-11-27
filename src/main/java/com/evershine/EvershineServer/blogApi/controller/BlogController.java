@@ -25,26 +25,14 @@ public class BlogController {
 
     @GetMapping
     public ResponseEntity<PageResponseDto<LightBlogResponseDto>> getAllBlogs(
-            @RequestParam(defaultValue = "0") int pageNo,
-            @RequestParam(defaultValue = "6") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir
+            @RequestParam(defaultValue = "0") int pageNo
     ) {
-        PageResponseDto<LightBlogResponseDto> pageResponses =
-                blogService.getAllBlogs(pageNo, size, sortBy, sortDir);
-
-        return ResponseEntity.ok(pageResponses);
+        return ResponseEntity.ok(blogService.getAllBlogs(pageNo));
     }
 
     @GetMapping("/{slug}")
     public ResponseEntity<BlogResponseDto> getBlogBySlug(@PathVariable String slug){
         return ResponseEntity.ok(blogService.getBlogBySlug(slug));
-    }
-
-    // GET /api/blogs/search?keyword=evershine
-    @GetMapping("/search")
-    public ResponseEntity<List<SearchResponse>> searchBlogs(@RequestParam String keyword) {
-        return ResponseEntity.ok(blogService.getSearchResult(keyword));
     }
 
     @PutMapping("/{id}")

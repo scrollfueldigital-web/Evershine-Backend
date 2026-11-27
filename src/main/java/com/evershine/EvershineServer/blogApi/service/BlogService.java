@@ -6,6 +6,9 @@ import com.evershine.EvershineServer.blogApi.repository.BlogRepository;
 import com.evershine.EvershineServer.projectExceptionHandler.BlogNotFoundException;
 import com.evershine.EvershineServer.projectExceptionHandler.DuplicateFilterException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -13,15 +16,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Set;
-
 @Service
 @RequiredArgsConstructor
 public class BlogService {
 
     private final BlogRepository blogRepository;
 
+    @Cacheable("blog-by-slug")
     @Transactional(readOnly = true)
     public BlogResponseDto getBlogBySlug(String slug) {
         Blog blog = blogRepository
@@ -33,15 +34,23 @@ public class BlogService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponseDto<LightBlogResponseDto> getAllBlogs(int pageNo, int size, String sortBy, String sortDir) {
+    @Cacheable("blogs")
+    public PageResponseDto<LightBlogResponseDto> getAllBlogs(int pageNo) {
 
-        Pageable pageable = verifyPageInfo(pageNo, size, sortBy, sortDir);
+        pageNo = Math.max(0, pageNo);
 
-        Page<LightBlogResponseDto> allBlogs = blogRepository.findAllLightBlogs(pageable);
-        return PageResponseDto.from(allBlogs);
+        Pageable pageable = PageRequest.of(
+                pageNo,
+                6,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        Page<LightBlogResponseDto> blogs = blogRepository.findAllLightBlogs(pageable);
+
+        return PageResponseDto.from(blogs);
     }
-
     @Transactional
+    @CacheEvict(value = "blogs", allEntries = true)
     public BlogResponseDto createBlog(BlogRequestDto blogRequestDto) {
 
         if(blogRepository.existsBySlug(blogRequestDto.getSlug()))
@@ -55,6 +64,12 @@ public class BlogService {
 
 
     @Transactional
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "blogs", allEntries = true),
+                    @CacheEvict(value = "blog-by-slug", allEntries = true)
+            }
+    )
     public BlogResponseDto updateBlog(Long id, BlogRequestDto blogRequestDto) {
         Blog blog = blogRepository.findById(id)
                 .orElseThrow(() -> new BlogNotFoundException("Blog not found with id: " + id));
@@ -79,13 +94,13 @@ public class BlogService {
         return toBlogResponseDto(blog);
     }
 
-    @Transactional(readOnly = true)
-    public List<SearchResponse> getSearchResult(String keyword) {
-        return blogRepository
-                .searchResponse(keyword, PageRequest.of(0, 5));
-    }
-
     @Transactional
+    @Caching(
+            evict = {
+                    @CacheEvict(value = "blogs", allEntries = true),
+                    @CacheEvict(value = "blog-by-slug", allEntries = true)
+            }
+    )
     public String deleteBlog(Long id) {
 
         Blog blog = blogRepository.findById(id)
@@ -95,30 +110,6 @@ public class BlogService {
 
         blogRepository.delete(blog);
         return "Blog deletion successful with id: "+blog.getId();
-    }
-
-    private Pageable verifyPageInfo(int pageNo, int size, String sortBy, String sortDir) {
-
-        pageNo = Math.max(0, pageNo);
-        size = (size <= 0 || size > 8) ? 6 : size;
-
-        Set<String> allowedSortFields =
-                Set.of("createdAt", "title", "updatedAt");
-
-        if (!allowedSortFields.contains(sortBy)) {
-            sortBy = "title";
-        }
-
-        Sort.Direction direction =
-                "desc".equalsIgnoreCase(sortDir)
-                        ? Sort.Direction.DESC
-                        : Sort.Direction.ASC;
-
-        return PageRequest.of(
-                pageNo,
-                size,
-                Sort.by(direction, sortBy)
-        );
     }
 
     protected Blog toBlogFromRequest(BlogRequestDto blogRequestDto) {
