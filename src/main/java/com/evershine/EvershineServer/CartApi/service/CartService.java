@@ -208,6 +208,8 @@ public class CartService {
         if (p.getBrand() != null)
             response.setProductBrandId(p.getBrand().getId());
 
+        // check weather product id also there?
+        response.setProductId(p.getId());
         response.setProductSlug(p.getSlug());
         response.setProductImageUrl(p.getImageUrl());
         response.setSelectedAttributes(c.getCartAttributes());

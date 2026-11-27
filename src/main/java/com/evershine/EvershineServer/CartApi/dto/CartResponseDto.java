@@ -13,6 +13,7 @@ import java.util.UUID;
 @Getter @Setter
 public class CartResponseDto {
     private UUID id;
+    private UUID productId;
     private String productImageUrl;
     private String productSlug;
     private String productName;
