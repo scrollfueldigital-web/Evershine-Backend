@@ -1,6 +1,7 @@
 package com.evershine.EvershineServer.securityConf.service;
 
 import com.evershine.EvershineServer.CartApi.repository.CartRepository;
+import com.evershine.EvershineServer.orderApi.repository.CustomerOrderRepository;
 import com.evershine.EvershineServer.securityConf.dto.AppUserResponseDto;
 import com.evershine.EvershineServer.securityConf.dto.PageResponse;
 import com.evershine.EvershineServer.securityConf.dto.UserUpdateDto;
@@ -23,6 +24,7 @@ import java.util.Set;
 public class AppUserService {
     private final AppUserRepository appUserRepository;
     private final CartRepository cartRepository;
+    private final CustomerOrderRepository customerOrderRepository;
 
     @Transactional(readOnly = true)
     public AppUserResponseDto getAppUserInfo(String username) {
@@ -64,6 +66,7 @@ public class AppUserService {
     @Transactional
     public Map<String,Boolean> deleteUser(String username){
         cartRepository.deleteByAppUser_Username(username);
+        customerOrderRepository.deleteByAppUser_Username(username);
         int status = appUserRepository.deleteByUsername(username);
         return Map.of("Status", status != 0);
     }

@@ -25,8 +25,8 @@ public class RegisterRequestDto {
 
     @NotBlank(message = "Phone number is required")
     @Pattern(
-            regexp = "^(?:\\+?[1-9]\\d{7,14}|[6-9]\\d{9}|0[6-9]\\d{9})$",
-            message = "Enter a valid phone number"
+            regexp = "^(?:\\+?91)?[6-9]\\d{9}$",
+            message = "Enter a valid 10-digit Indian mobile number"
     )
     private String phoneNum;
 }
