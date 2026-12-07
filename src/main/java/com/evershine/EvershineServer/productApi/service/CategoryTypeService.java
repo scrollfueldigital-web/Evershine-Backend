@@ -102,7 +102,8 @@ public class CategoryTypeService {
             evict = {
                     @CacheEvict(value = "dashboard", allEntries = true),
                     @CacheEvict(value = "filters", allEntries = true),
-                    @CacheEvict(value = "productList", allEntries = true)
+                    @CacheEvict(value = "productList", allEntries = true),
+                    @CacheEvict(value = "product-by-slug", allEntries = true)
             }
     )
     public String deleteCategoryType(UUID id){

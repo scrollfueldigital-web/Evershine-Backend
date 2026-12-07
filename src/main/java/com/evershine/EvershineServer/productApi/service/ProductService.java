@@ -41,14 +41,6 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductLightResponseDto> getAllProducts(){
-        return productRepository.findAllFull()
-                .stream()
-                .map(this::toProductResponseDto)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
     public ProductLightResponseDto getProductById(UUID id){
         Product product = productRepository.findById(id)
                 .orElseThrow(()->new ProductNotFoundException("Product does not exist with id: "+id));
@@ -61,7 +53,8 @@ public class ProductService {
     @Caching(
             evict = {
                     @CacheEvict(value = "dashboard", allEntries = true),
-                    @CacheEvict(value = "productList", allEntries = true)
+                    @CacheEvict(value = "productList", allEntries = true),
+                    @CacheEvict(value = "product-by-slug", allEntries = true)
             }
     )
     public ProductLightResponseDto updateProductById(UUID id, ProductRequestDto dto){
@@ -97,13 +90,16 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "product-by-slug", key = "#slug")
     public ProductLightResponseDto getProductBySlug(String slug){
         Product product = productRepository.findBySlug(slug)
                 .orElseThrow(()->new ProductNotFoundException("Product does not exist with slug: "+slug));
         return toProductResponseDto(product);
     }
 
+    // need cache
     @Transactional(readOnly = true)
+    @Cacheable(value = "productList", key = "'all'")
     public List<ProductMetaDataDto> getAllMetaProducts() {
 
         return productRepository.findAllFull()
@@ -113,7 +109,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "productList")
+    @Cacheable(value = "productList", key = "'active'")
     public List<ProductMetaDataDto> getAllActiveProducts(){
         List<Product> productList = productRepository.findByProductStatus(ProductStatus.ACTIVE);
         return productList.stream()
@@ -125,7 +121,8 @@ public class ProductService {
     @Caching(
             evict = {
                     @CacheEvict(value = "dashboard", allEntries = true),
-                    @CacheEvict(value = "productList", allEntries = true)
+                    @CacheEvict(value = "productList", allEntries = true),
+                    @CacheEvict(value = "product-by-slug", allEntries = true)
             }
     )
     public ProductLightResponseDto setProductStatus(UUID id,String status){
@@ -144,7 +141,8 @@ public class ProductService {
     @Caching(
             evict = {
                     @CacheEvict(value = "dashboard", allEntries = true),
-                    @CacheEvict(value = "productList", allEntries = true)
+                    @CacheEvict(value = "productList", allEntries = true),
+                    @CacheEvict(value = "product-by-slug", allEntries = true)
             }
     )
     public void deleteProductById(UUID id){

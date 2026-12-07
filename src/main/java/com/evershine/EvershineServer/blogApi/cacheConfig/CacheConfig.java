@@ -28,6 +28,13 @@ public class CacheConfig {
                         .build()
         );
 
+        manager.registerCustomCache(
+                "product-by-slug",
+                Caffeine.newBuilder()
+                        .maximumSize(1000)
+                        .build()
+        );
+
         return manager;
     }
 }

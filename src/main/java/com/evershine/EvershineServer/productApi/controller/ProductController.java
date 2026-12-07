@@ -120,18 +120,6 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProductBySlug(slug));
     }
 
-    @GetMapping
-    @Operation(summary = "ADMIN Get all Products", description = "Retrieves a comprehensive list of all Products (including all filters) for administration.")
-    @ApiResponse(
-            responseCode = "200",
-            description = "List of Products retrieved successfully",
-            content = @Content(array = @ArraySchema(schema = @Schema(implementation = ProductLightResponseDto.class)))
-    )
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<ProductLightResponseDto>> getAllProducts() {
-        return ResponseEntity.ok(productService.getAllProducts());
-    }
-
     @GetMapping("/status/active")
     @Operation(summary = "Get all products by status = active", description = "Retrieves a list of products by active status.")
     @ApiResponse(
